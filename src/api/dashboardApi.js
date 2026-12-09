@@ -41,15 +41,7 @@ export const dashboardApi = {
     };
   },
 
-  requestStartOtp: generated.requestStartOtp,
-
-  verifyStartOtp: (jobId, otp, notes) => generated.verifyStartOtp(jobId, { otp, notes }),
-
   startJob: (jobId, notes) => generated.startJob(jobId, { notes }),
-
-  requestEndOtp: generated.requestEndOtp,
-
-  verifyEndOtp: (jobId, otp, notes, documents = {}) => generated.verifyEndOtp(jobId, { otp, notes, ...documents }),
 
   finishJob: (jobId, notes, documents = {}) => generated.finishJob(jobId, { notes, ...documents }),
 
@@ -92,22 +84,4 @@ export const dashboardApi = {
   getSundayRequests: generated.getSundayRequests,
 
   createSundayRequest: ({ requestDate, reason }) => generated.createSundayRequest(requestDate, reason),
-
-  getBilling: generated.getBilling,
-
-  requestInvoice: generated.requestInvoice,
-
-  requestAdditionalInvoice: generated.requestAdditionalInvoice,
-
-  downloadInvoice: async (jobId, jobName, invoiceRequestId) => {
-    const blob = await generated.downloadInvoice(jobId, invoiceRequestId);
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `billing_invoice_${jobName || jobId}_${invoiceRequestId || 'latest'}.xlsx`);
-    document.body.appendChild(link);
-    link.click();
-    link.parentNode?.removeChild(link);
-    setTimeout(() => window.URL.revokeObjectURL(url), 10000);
-  },
 };

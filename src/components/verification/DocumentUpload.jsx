@@ -5,7 +5,7 @@ import { useToast } from '@hooks/useToast';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Lock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@components/ui/card';
-import { Button } from '@components/ui/button';
+import Button from '@components/common/Button';
 import FileUpload from '@components/common/FileUpload';
 import { getApiErrorMessage } from '@api/apiErrors';
 
@@ -48,7 +48,7 @@ const DocumentUpload = ({ canProceed, isDocumentUploaded, isIdVerified, onUpload
 
   if (!canProceed) {
     return (
-      <Card className="border-border/80 shadow-sm opacity-80 bg-secondary/10">
+      <Card className="border-border/80 opacity-80 bg-secondary/10">
         <CardContent className="pt-8 pb-8 text-center flex flex-col items-center">
           <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center mb-4">
             <Lock className="h-8 w-8 text-muted-foreground" />
@@ -64,11 +64,11 @@ const DocumentUpload = ({ canProceed, isDocumentUploaded, isIdVerified, onUpload
 
   if (isDocumentUploaded || isIdVerified) {
     return (
-      <Card className="border-border/80 shadow-sm">
+      <Card className="border-border/80">
         <CardContent className="pt-8 pb-8 text-center flex flex-col items-center">
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-success" />
           <h3 className="text-xl font-semibold text-foreground mb-2">{isIdVerified ? 'Your account is ready' : 'Document sent — waiting for approval'}</h3>
-          <p className="text-muted-foreground mb-6">{isIdVerified ? 'You can now view your assigned jobs.' : 'Your administrator needs to review your identity document. You do not need to upload it again. Check here for approval before starting work.'}</p>
+          <p className="text-muted-foreground mb-6">{isIdVerified ? 'You can now view your assigned jobs.' : 'Your supervisor needs to review your identity document. You do not need to upload it again. Check here for approval before starting work.'}</p>
           <Button size="lg" onClick={isIdVerified ? handleContinue : onRefresh}>
             {isIdVerified ? 'Go to my jobs' : 'Check approval status'}
           </Button>
@@ -78,11 +78,11 @@ const DocumentUpload = ({ canProceed, isDocumentUploaded, isIdVerified, onUpload
   }
 
   return (
-    <Card className="border-border/80 shadow-sm hover:shadow-md transition-all">
+    <Card className="border-border/80 transition-all">
       <CardHeader>
         <CardTitle className="text-xl">Send your identity document</CardTitle>
         <CardDescription>
-          Upload a clear identity document for your administrator to review. Approval is required before you can access jobs.
+          Upload a clear identity document for your supervisor to review. Approval is required before you can access jobs.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -98,9 +98,8 @@ const DocumentUpload = ({ canProceed, isDocumentUploaded, isIdVerified, onUpload
 
         <div className="flex gap-3 mt-8">
           <Button
-            variant="default"
             size="lg"
-            className="w-full"
+            fullWidth
             disabled={!file || uploading}
             onClick={handleUpload}
           >

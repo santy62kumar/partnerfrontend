@@ -1,13 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '@components/common/Button';
-import { IoHomeOutline } from 'react-icons/io5';
+import { House } from 'lucide-react';
 
 const NotFoundPage = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-dvh bg-background flex items-center justify-center p-4">
       <div className="text-center">
         <h1 className="text-9xl font-bold font-heading text-accent">
           404
@@ -23,7 +23,7 @@ const NotFoundPage = () => {
           size="lg"
           onClick={() => navigate('/dashboard')}
         >
-          <IoHomeOutline size={20} />
+          <House size={20} />
           Go to Dashboard
         </Button>
       </div>

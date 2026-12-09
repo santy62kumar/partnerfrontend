@@ -1,26 +1,26 @@
 import React, { useEffect, useState } from 'react';
-import StatsCards from '@components/dashboard/StatsCards';
 import TodayCard from '@components/dashboard/TodayCard';
-import JobFilters from '@components/dashboard/JobFilters';
 import JobList from '@components/dashboard/JobList';
 import Loader from '@components/common/Loader';
 import { useDashboardStore } from '@store/dashboardStore';
 import { useJobs } from '@hooks/useQueryHooks';
 import { useToast } from '@hooks/useToast';
-import { JOB_STATUS_LABELS } from '@utils/constants';
-import { Card, CardContent } from '@components/ui/card';
+import Card from '@components/common/Card';
 import { Input } from '@components/ui/input';
-import { Button } from '@components/ui/button';
+import Button from '@components/common/Button';
 import { useAuthStore } from '@/store/authStore';
 import { Search } from 'lucide-react';
-import StatusBadge from '../../components/common/StatusBadge';
 import { getApiErrorMessage } from '../../api/apiErrors';
+
+const SEARCH_FROM = 8; // search only earns its place with a long list
+
+const greetingFor = (hour) => (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening');
 
 const DashboardPage = () => {
   const user = useAuthStore((state) => state.user);
   const [searchTerm, setSearchTerm] = useState('');
   const toast = useToast();
-  const { stats, setJobs, jobs: allJobs, activeFilter } = useDashboardStore();
+  const { setJobs, jobs: allJobs } = useDashboardStore();
   const { data: jobsData, isLoading, isFetching, error, refetch } = useJobs();
 
   useEffect(() => {
@@ -38,93 +38,62 @@ const DashboardPage = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader size="lg" text="Loading dashboard..." />
+        <Loader size="lg" text="Loading your day..." />
       </div>
     );
   }
 
   if (error && allJobs.length === 0) {
     return (
-      <Card className="mx-auto max-w-lg border-destructive/30">
-        <CardContent className="space-y-4 p-8 text-center">
-          <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>
-          <Button variant="outline" disabled={isFetching} onClick={() => refetch()}>Try again</Button>
-        </CardContent>
+      <Card className="mx-auto max-w-lg border-destructive/30 py-6" padding="space-y-4 p-8 text-center">
+        <p className="text-base text-destructive">{getApiErrorMessage(error)}</p>
+        <Button variant="outline" className="h-12" disabled={isFetching} onClick={() => refetch()}>Try again</Button>
       </Card>
     );
   }
 
   const totalJobs = allJobs.length;
-  const completionRate = totalJobs
-    ? Math.round((stats.completedJobs / totalJobs) * 100)
-    : 0;
 
+  const greeting = greetingFor(new Date().getHours());
   const today = new Intl.DateTimeFormat('en-IN', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   }).format(new Date());
   return (
-    <div className="animate-fadeIn space-y-6 max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold font-heading text-foreground">
-  Hello, {user?.first_name ? user.first_name.charAt(0).toUpperCase() + user.first_name.slice(1) : 'User'}!
-</h1>
-
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1">
-        <p className="text-sm text-foreground font-medium">
-          {today}
-        </p>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          Active filter: <span className="text-foreground">{JOB_STATUS_LABELS[activeFilter] || 'All Jobs'}</span>
-        </p>
+    <div className="mx-auto max-w-3xl space-y-5 lg:max-w-5xl">
+      <div className="space-y-0.5">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {greeting}, {user?.first_name ? user.first_name.charAt(0).toUpperCase() + user.first_name.slice(1) : 'there'}
+        </h1>
+        <p className="text-base text-muted-foreground">{today}</p>
       </div>
 
       <TodayCard />
 
       {error ? (
-        <Card className="border-warning/30 bg-warning/10"><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm"><p role="alert">Showing saved jobs. {getApiErrorMessage(error)}</p><Button variant="outline" disabled={isFetching} onClick={() => refetch()}>Try again</Button></CardContent></Card>
+        <Card className="border-warning/30 bg-warning/10 shadow-none" padding="flex flex-wrap items-center justify-between gap-3 p-4 text-sm"><p role="alert">Showing saved jobs. Latest jobs could not be loaded. {getApiErrorMessage(error)}</p><Button variant="outline" className="h-12" disabled={isFetching} onClick={() => refetch()}>Try again</Button></Card>
       ) : null}
 
-      <div className="space-y-4 pt-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1">
-          <div>
-            <h2 className="text-xl font-bold font-heading text-foreground">
-              Job Queue
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Focus your next actions by status and due date.
-            </p>
+      <section aria-labelledby="job-queue-title" className="space-y-3 pt-2">
+        <h2 id="job-queue-title" className="text-xl font-semibold tracking-tight">Your jobs</h2>
+
+        {totalJobs > SEARCH_FROM && (
+          <div className="relative">
+            <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input
+              aria-label="Search jobs"
+              type="search"
+              placeholder="Search by name, area or job number"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              className="h-12 pl-11 text-base"
+            />
           </div>
-          <StatusBadge>{totalJobs} total jobs</StatusBadge>
-        </div>
+        )}
 
-        <JobFilters />
-
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            aria-label="Search jobs"
-            type="search"
-            placeholder="Search jobs by name, customer, city or ID..."
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            className="pl-10"
-          />
-        </div>
-
-        <Card className="border-border/60 shadow-sm bg-card/40">
-          <CardContent className="p-6">
-            <JobList searchTerm={searchTerm} onClearSearch={() => setSearchTerm('')} />
-          </CardContent>
-        </Card>
-      </div>
-
-      <StatsCards
-        stats={stats}
-        totalJobs={totalJobs}
-        completionRate={completionRate}
-        isInternal={user?.is_internal}
-      />
+        <JobList searchTerm={searchTerm} onClearSearch={() => setSearchTerm('')} />
+      </section>
     </div>
   );
 };

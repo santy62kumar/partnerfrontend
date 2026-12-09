@@ -9,13 +9,18 @@ import { useAuthStore } from '@store/authStore';
 import { verificationApi } from '@api/verificationApi';
 import { VERIFICATION_STEPS } from '@utils/constants';
 import Button from '@components/common/Button';
+import Modal from '@components/common/Modal';
+import { useNavigate } from 'react-router-dom';
 import { useToast } from '@hooks/useToast';
 import { getApiErrorMessage } from '@api/apiErrors';
 
 const VerificationPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const toast = useToast();
+  const navigate = useNavigate();
   const hasFetched = useRef(false);
 
   const {
@@ -28,6 +33,7 @@ const VerificationPage = () => {
     setCurrentStep,
     setVerificationStatus,
     nextStep,
+    resetVerification,
   } = useVerificationStore();
 
   useEffect(() => {
@@ -69,6 +75,24 @@ const VerificationPage = () => {
     }
   };
 
+  const deleteData = async () => {
+    setDeleting(true);
+    try {
+      await verificationApi.deleteVerificationData();
+      resetVerification();
+      const { user, setUser } = useAuthStore.getState();
+      setUser({ ...user, is_pan_verified: false, is_bank_details_verified: false, is_id_verified: false });
+      setConfirmDelete(false);
+      toast.success('Your details were deleted');
+      navigate('/verification', { replace: true });
+      await fetchVerificationStatus();
+    } catch (deleteError) {
+      toast.error(getApiErrorMessage(deleteError));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const handlePanSuccess = (status) => {
     setVerificationStatus(status);
     nextStep();
@@ -91,18 +115,18 @@ const VerificationPage = () => {
     return (
       <div className="mx-auto max-w-lg rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center">
         <p className="mb-4 text-sm text-destructive">{error}</p>
-        <Button onClick={fetchVerificationStatus} loading={loading} loadingLabel="Retrying…">Retry</Button>
+        <Button onClick={fetchVerificationStatus} loading={loading} loadingLabel="Retrying…" className="h-11 sm:h-9">Retry</Button>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto animate-fadeIn">
+    <div className="max-w-4xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold font-heading text-foreground mb-2">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Set up your account
         </h1>
-        <p className="text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           Verify your PAN and bank account, then send an identity document for approval.
         </p>
       </div>
@@ -141,6 +165,22 @@ const VerificationPage = () => {
           />
         )}
       </div>
+
+      <div className="mt-12 border-t pt-6">
+        <Button variant="outline" className="h-12 text-base text-destructive" onClick={() => setConfirmDelete(true)}>
+          Delete my PAN and bank details
+        </Button>
+      </div>
+
+      <Modal isOpen={confirmDelete} onClose={() => !deleting && setConfirmDelete(false)} title="Delete your details?" size="sm">
+        <p className="mb-6 text-base text-foreground">
+          This deletes your PAN and bank details. You will need to verify again.
+        </p>
+        <div className="flex justify-end gap-3">
+          <Button variant="outline" className="h-12 text-base" onClick={() => setConfirmDelete(false)} disabled={deleting}>Cancel</Button>
+          <Button variant="danger" className="h-12 text-base" onClick={deleteData} loading={deleting} loadingLabel="Deleting…">Delete</Button>
+        </div>
+      </Modal>
     </div>
   );
 };

@@ -7,9 +7,7 @@ const AttendancePage = () => {
   const [params] = useSearchParams();
 
   return (
-    <div className="animate-fadeIn space-y-6 max-w-6xl mx-auto">
-      <DailyAttendance key={params.toString()} initialRosterEntryId={params.get('entry') || ''} initialJobId={params.get('job') || ''} />
-    </div>
+    <DailyAttendance key={params.toString()} initialRosterEntryId={params.get('entry') || ''} initialJobId={params.get('job') || ''} />
   );
 };
 
